@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:views="clr-namespace:MiniHelpDesk.Views"
+       x:Class="MiniHelpDesk.AppShell"
+       Title="Mini HelpDesk"
+       Shell.FlyoutBehavior="Disabled">
+
+    <TabBar>
+        <ShellContent Title="Zgłoszenia"
+                      Route="MainPage"
+                      ContentTemplate="{DataTemplate views:MainPage}" />
+        <ShellContent Title="Testy"
+                      Route="TestsPage"
+                      ContentTemplate="{DataTemplate views:TestsPage}" />
+    </TabBar>
+</Shell>

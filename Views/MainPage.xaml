@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MiniHelpDesk.ViewModels"
+             x:Class="MiniHelpDesk.Views.MainPage"
+             Title="Zgłoszenia">
+
+    <!-- Kolumny i wiersze ustawia kod strony zależnie od szerokości okna (Windows: obok siebie, Android: jedno pod drugim). -->
+    <Grid x:Name="RootGrid" Padding="12" ColumnSpacing="12" RowSpacing="12">
+
+        <!-- Formularz dodawania / edycji -->
+        <Border x:Name="FormPanel"
+                Padding="12"
+                StrokeShape="RoundRectangle 8"
+                Stroke="Gray"
+                StrokeThickness="1"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
+            <ScrollView>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="{Binding FormTitle}" FontSize="20" FontAttributes="Bold" />
+
+                    <Label Text="Nazwa" />
+                    <Entry Text="{Binding FormName}" Placeholder="Minimum 3 znaki" />
+                    <Label Text="{Binding NameError}" IsVisible="{Binding HasNameError}"
+                           TextColor="{StaticResource ErrorColor}" FontSize="12" />
+
+                    <Label Text="Opis" />
+                    <Editor Text="{Binding FormDescription}" Placeholder="Minimum 10 znaków" HeightRequest="80" />
+                    <Label Text="{Binding DescriptionError}" IsVisible="{Binding HasDescriptionError}"
+                           TextColor="{StaticResource ErrorColor}" FontSize="12" />
+
+                    <Label Text="Priorytet" />
+                    <Picker ItemsSource="{Binding Priorities}" SelectedItem="{Binding FormPriority}"
+                            Title="Wybierz priorytet" />
+                    <Label Text="{Binding PriorityError}" IsVisible="{Binding HasPriorityError}"
+                           TextColor="{StaticResource ErrorColor}" FontSize="12" />
+
+                    <Label Text="{Binding Feedback}" FontSize="12" TextColor="{StaticResource Primary}" />
+
+                    <HorizontalStackLayout Spacing="8">
+                        <Button Text="{Binding SaveButtonText}" Command="{Binding SaveCommand}" />
+                        <Button Text="Anuluj" Command="{Binding CancelEditCommand}"
+                                IsVisible="{Binding IsEditing}"
+                                BackgroundColor="Gray" />
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+        </Border>
+
+        <!-- Liczniki i lista zgłoszeń -->
+        <Grid x:Name="ListPanel" RowDefinitions="Auto,Auto,*" RowSpacing="8">
+            <Label Grid.Row="0" Text="Lista zgłoszeń" FontSize="20" FontAttributes="Bold" />
+
+            <HorizontalStackLayout Grid.Row="1" Spacing="16">
+                <Label Text="{Binding TotalCount, StringFormat='Wszystkie: {0}'}" FontAttributes="Bold" />
+                <Label Text="{Binding OpenCount, StringFormat='Niezakończone: {0}'}" FontAttributes="Bold" />
+            </HorizontalStackLayout>
+
+            <CollectionView Grid.Row="2" ItemsSource="{Binding Tickets}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <Label Text="Brak zgłoszeń. Dodaj pierwsze za pomocą formularza."
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="12" Margin="0,0,0,8"
+                                StrokeShape="RoundRectangle 8"
+                                Stroke="Gray"
+                                StrokeThickness="1"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardLight}, Dark={StaticResource CardDark}}">
+                            <VerticalStackLayout Spacing="4">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <Label Text="{Binding Name}" FontSize="16" FontAttributes="Bold" />
+                                    <Label Grid.Column="1" Text="{Binding Id, StringFormat='#{0}'}" />
+                                </Grid>
+                                <Label Text="{Binding Description}" />
+                                <Label Text="{Binding Priority, StringFormat='Priorytet: {0}'}" FontSize="12" />
+                                <Label Text="{Binding Status, StringFormat='Status: {0}'}"
+                                       FontAttributes="Bold"
+                                       TextColor="{StaticResource Primary}" />
+
+                                <FlexLayout Wrap="Wrap">
+                                    <Button Text="Nowe" Margin="0,4,6,0"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=MarkNewCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="W trakcie" Margin="0,4,6,0"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=MarkInProgressCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="Zamknięte" Margin="0,4,6,0"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=MarkClosedCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="Edytuj" Margin="0,4,6,0" BackgroundColor="Gray"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=EditCommand}"
+                                            CommandParameter="{Binding .}" />
+                                    <Button Text="Usuń" Margin="0,4,6,0"
+                                            BackgroundColor="{StaticResource ErrorColor}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=DeleteCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+    </Grid>
+</ContentPage>
